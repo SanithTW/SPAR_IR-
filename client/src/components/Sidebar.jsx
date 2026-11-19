@@ -12,10 +12,11 @@ import {
   Store,
   Tag,
   Newspaper,
+  MessageSquare,
   X
 } from 'lucide-react';
 
-export default function Sidebar({ user, activeTab, setActiveTab, isOpen = false, onClose }) {
+export default function Sidebar({ user, activeTab, setActiveTab, isOpen = false, onClose, unreadMessages = 0 }) {
   const isAdmin = user?.role === 'admin';
   const isMarketingUser = user?.role === 'user';
   const isBranch = user?.role === 'branch';
@@ -28,7 +29,8 @@ export default function Sidebar({ user, activeTab, setActiveTab, isOpen = false,
       { id: 'my-calendar', label: 'My Calendar', icon: Calendar },
       { id: 'my-items', label: 'My Items', icon: PackageCheck },
       { id: 'private-labels', label: 'Private Label', icon: Tag },
-      { id: 'leaflets', label: 'Leaflets', icon: Newspaper }
+      { id: 'leaflets', label: 'Leaflets', icon: Newspaper },
+      { id: 'messages', label: 'Messages', icon: MessageSquare }
     );
   } else {
     // Admin or Marketing User
@@ -44,6 +46,7 @@ export default function Sidebar({ user, activeTab, setActiveTab, isOpen = false,
     navItems.push({ id: 'branches', label: 'Branches', icon: Building2 });
     navItems.push({ id: 'private-labels', label: 'Private Label', icon: Tag });
     navItems.push({ id: 'leaflets', label: 'Leaflets', icon: Newspaper });
+    navItems.push({ id: 'messages', label: 'Messages', icon: MessageSquare });
 
     if (isAdmin) {
       navItems.push({ id: 'sizes-types', label: 'Sizes & Types', icon: Layers });
@@ -182,7 +185,27 @@ export default function Sidebar({ user, activeTab, setActiveTab, isOpen = false,
               }}
             >
               <Icon size={18} color={isActive ? '#ffffff' : '#64748b'} />
-              <span>{item.label}</span>
+              <span style={{ flex: 1 }}>{item.label}</span>
+              {item.id === 'messages' && unreadMessages > 0 && (
+                <span
+                  aria-label={`${unreadMessages} unread messages`}
+                  style={{
+                    minWidth: '20px',
+                    height: '20px',
+                    padding: '0 6px',
+                    borderRadius: '10px',
+                    background: isActive ? '#ffffff' : '#d51e27',
+                    color: isActive ? '#d51e27' : '#ffffff',
+                    fontSize: '0.7rem',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  {unreadMessages > 99 ? '99+' : unreadMessages}
+                </span>
+              )}
             </button>
           );
         })}

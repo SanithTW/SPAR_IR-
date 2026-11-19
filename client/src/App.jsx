@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import Login from './components/Login';
@@ -10,6 +10,7 @@ import SizesTypesManagement from './components/SizesTypesManagement';
 import ReportsView from './components/ReportsView';
 import UsersSettingsView from './components/UsersSettingsView';
 import PrivateLabelView, { LEAFLET_CONFIG } from './components/PrivateLabelView';
+import MessagesView from './components/MessagesView';
 import IssueItemModal from './components/IssueItemModal';
 import ItemDetailModal from './components/ItemDetailModal';
 
@@ -18,7 +19,8 @@ import {
   setToken,
   getStoredUser,
   setStoredUser,
-  authApi
+  authApi,
+  messagesApi
 } from './services/api';
 
 export default function App() {
@@ -32,6 +34,24 @@ export default function App() {
   const [showIssueModal, setShowIssueModal] = useState(false);
   const [selectedIssueId, setSelectedIssueId] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+
+  const refreshUnreadMessages = useCallback(() => {
+    if (!getToken()) return;
+    messagesApi.getUnreadCount()
+      .then((res) => setUnreadMessages(res.unread || 0))
+      .catch(() => {});
+  }, []);
+
+  // Sidebar unread badge: refresh on login and every 20s while the tab is visible
+  useEffect(() => {
+    if (!token || !user) return undefined;
+    refreshUnreadMessages();
+    const id = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshUnreadMessages();
+    }, 20000);
+    return () => clearInterval(id);
+  }, [token, user, refreshUnreadMessages]);
 
   useEffect(() => {
     if (token && !user) {
@@ -85,6 +105,7 @@ export default function App() {
           activeTab={activeTab}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          unreadMessages={unreadMessages}
           setActiveTab={(tab) => {
             setSidebarOpen(false);
             if (tab === 'issue-item') {
@@ -159,6 +180,14 @@ export default function App() {
               user={user}
               searchQuery={searchQuery}
               config={LEAFLET_CONFIG}
+            />
+          )}
+
+          {activeTab === 'messages' && (
+            <MessagesView
+              user={user}
+              searchQuery={searchQuery}
+              onUnreadChange={refreshUnreadMessages}
             />
           )}
 

@@ -251,6 +251,19 @@ export const uploadApi = {
   }
 };
 
+// Branch <-> marketing team messaging
+export const messagesApi = {
+  getUnreadCount: () => apiRequest('/messages/unread-count'),
+  getConversations: () => apiRequest('/messages/conversations'),
+  getThread: (branchId, afterId) =>
+    apiRequest(`/messages/branch/${branchId}${afterId ? `?after=${afterId}` : ''}`),
+  send: (branchId, data) =>
+    apiRequest(`/messages/branch/${branchId}`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+};
+
 // Downloadable file libraries (Private Labels, Leaflets) share one REST shape
 function createLibraryApi(key) {
   return {

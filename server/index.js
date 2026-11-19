@@ -14,6 +14,7 @@ const userRoutes = require('./routes/users');
 const settingsRoutes = require('./routes/settings');
 const uploadRoutes = require('./routes/upload');
 const { createLibraryRouter } = require('./routes/library');
+const messageRoutes = require('./routes/messages');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -34,6 +35,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/private-labels', createLibraryRouter('private_labels', 'Private label'));
 app.use('/api/leaflets', createLibraryRouter('leaflets', 'Leaflet'));
+app.use('/api/messages', messageRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
