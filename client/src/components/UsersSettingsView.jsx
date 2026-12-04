@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Settings, PlusCircle, Check, X, Shield, Store, Save, Edit2, Trash2, Phone, MapPin, Mail, Search } from 'lucide-react';
+import { Users, Settings, PlusCircle, Check, X, Shield, Store, Save, Edit2, Trash2, Phone, MapPin, Mail, Search, AlertTriangle, RefreshCw } from 'lucide-react';
 import { usersApi, settingsApi, branchesApi } from '../services/api';
 
 export default function UsersSettingsView({ user }) {
@@ -7,6 +7,7 @@ export default function UsersSettingsView({ user }) {
   const [branches, setBranches] = useState([]);
   const [settings, setSettings] = useState({ overdue_day_of_month: '2', company_name: 'SPAR SaveMor Sri Lanka' });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [userSearch, setUserSearch] = useState('');
 
@@ -43,6 +44,7 @@ export default function UsersSettingsView({ user }) {
   const fetchData = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const [usersRes, settingsRes, branchesRes] = await Promise.all([
         usersApi.getAll(),
         settingsApi.get(),
@@ -57,6 +59,7 @@ export default function UsersSettingsView({ user }) {
       }
     } catch (e) {
       console.error(e);
+      setLoadError(e?.message || 'The server did not respond.');
     } finally {
       setLoading(false);
     }
@@ -359,6 +362,30 @@ export default function UsersSettingsView({ user }) {
                     )}
                   </tr>
                 ))}
+                {filteredUsers.length === 0 && (
+                  <tr>
+                    <td colSpan={isAdmin ? 7 : 6} style={{ padding: '2.5rem 1rem', textAlign: 'center' }}>
+                      {loading ? (
+                        <span style={{ color: '#64748b', fontSize: '0.85rem' }}>Loading users...</span>
+                      ) : loadError ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+                          <AlertTriangle size={26} color="#d51e27" />
+                          <div style={{ fontWeight: 700, color: '#0f172a' }}>Couldn't load users</div>
+                          <div style={{ fontSize: '0.8rem', color: '#64748b', maxWidth: '360px' }}>
+                            Your data is safe. The server may be waking up or redeploying. {loadError}
+                          </div>
+                          <button className="btn-spar" onClick={fetchData} style={{ padding: '0.5rem 1.1rem', fontSize: '0.82rem' }}>
+                            <RefreshCw size={14} /> Retry
+                          </button>
+                        </div>
+                      ) : (
+                        <span style={{ color: '#64748b', fontSize: '0.85rem' }}>
+                          {userSearch ? `No users match "${userSearch}".` : 'No users found.'}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
