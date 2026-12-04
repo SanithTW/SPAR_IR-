@@ -1,4 +1,5 @@
 const API_BASE = '/api';
+export const SESSION_EXPIRED_EVENT = 'spar:session-expired';
 
 export function getToken() {
   return localStorage.getItem('spar_token');
@@ -38,15 +39,16 @@ export async function apiRequest(endpoint, options = {}) {
     headers
   });
 
-  if (response.status === 401 || response.status === 403) {
-    if (endpoint !== '/auth/login') {
-      // Token might be expired or invalid
-      // setToken(null);
-      // setStoredUser(null);
-    }
+  const data = await response.json().catch(() => ({}));
+
+  // Saved login expired or the account is gone: clear it and send the app back to the login screen.
+  // (403 is left alone: it means "signed in, but not allowed", e.g. a branch user on an admin page.)
+  if (response.status === 401 && token && endpoint !== '/auth/login') {
+    setToken(null);
+    setStoredUser(null);
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: data.error }));
   }
 
-  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.error || `HTTP error ${response.status}`);
   }

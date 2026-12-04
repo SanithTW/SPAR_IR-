@@ -20,7 +20,8 @@ import {
   getStoredUser,
   setStoredUser,
   authApi,
-  messagesApi
+  messagesApi,
+  SESSION_EXPIRED_EVENT
 } from './services/api';
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
   const [selectedIssueId, setSelectedIssueId] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [loginNotice, setLoginNotice] = useState('');
 
   const refreshUnreadMessages = useCallback(() => {
     if (!getToken()) return;
@@ -53,22 +55,36 @@ export default function App() {
     return () => clearInterval(id);
   }, [token, user, refreshUnreadMessages]);
 
+  // Any API call that finds the saved login expired sends us back to the login screen
   useEffect(() => {
-    if (token && !user) {
-      authApi.getMe().then(res => {
-        setUser(res.user);
-        setStoredUser(res.user);
-      }).catch(() => {
-        handleLogout();
-      });
-    }
-  }, [token]);
+    const onExpired = (e) => {
+      setSessionToken(null);
+      setUser(null);
+      setActiveTab('dashboard');
+      setLoginNotice(e.detail || 'Your session has expired. Please sign in again.');
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, []);
+
+  // Check the saved login when the app opens (an expired one triggers the event above)
+  useEffect(() => {
+    if (!token) return;
+    authApi.getMe().then(res => {
+      setUser(res.user);
+      setStoredUser(res.user);
+    }).catch(() => {
+      // Network/server errors keep the user signed in; 401s are handled by the event listener
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleLoginSuccess = (newToken, newUser) => {
     setToken(newToken);
     setStoredUser(newUser);
     setSessionToken(newToken);
     setUser(newUser);
+    setLoginNotice('');
     setActiveTab('dashboard');
   };
 
@@ -77,11 +93,12 @@ export default function App() {
     setStoredUser(null);
     setSessionToken(null);
     setUser(null);
+    setLoginNotice('');
     setActiveTab('dashboard');
   };
 
   if (!token || !user) {
-    return <Login onLoginSuccess={handleLoginSuccess} />;
+    return <Login onLoginSuccess={handleLoginSuccess} notice={loginNotice} />;
   }
 
   const isBranch = user.role === 'branch';

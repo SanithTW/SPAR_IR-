@@ -21,7 +21,7 @@ function SparTree({ size = 44 }) {
   );
 }
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, notice = '' }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -243,6 +243,24 @@ export default function Login({ onLoginSuccess }) {
           <p style={{ fontSize: '0.88rem', color: '#64748b', marginTop: '0.4rem', marginBottom: '1.75rem' }}>
             Sign in to your POSM Tracker account
           </p>
+
+          {notice && !error && (
+            <div
+              role="status"
+              style={{
+                marginBottom: '1.25rem',
+                padding: '0.7rem 0.95rem',
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                borderRadius: '14px',
+                color: '#92400e',
+                fontSize: '0.82rem',
+                lineHeight: 1.4
+              }}
+            >
+              {notice}
+            </div>
+          )}
 
           {error && (
             <div

@@ -29,7 +29,7 @@ async function authenticateToken(req, res, next) {
   try {
     decoded = jwt.verify(token, JWT_SECRET);
   } catch (err) {
-    return res.status(403).json({ error: 'Invalid or expired token' });
+    return res.status(401).json({ error: 'Your session has expired. Please sign in again.' });
   }
 
   try {
@@ -44,7 +44,7 @@ async function authenticateToken(req, res, next) {
     );
 
     if (!row) {
-      return res.status(403).json({ error: 'User not found or deactivated' });
+      return res.status(401).json({ error: 'Your account was not found or has been deactivated.' });
     }
 
     const { branches, ...user } = row;
