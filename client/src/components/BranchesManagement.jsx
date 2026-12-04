@@ -343,7 +343,7 @@ export default function BranchesManagement({ user, searchQuery }) {
                       >
                         <div>
                           <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#0f172a' }}>
-                            {s.width}' x {s.height}' {s.unit} ({s.orientation}) — {s.qty} {s.qty > 1 ? 'nos' : 'no'}
+                            {s.width}{s.unit === 'in' ? '"' : "'"} x {s.height}{s.unit === 'in' ? '"' : "'"} {s.unit} ({s.orientation}) — {s.qty} {s.qty > 1 ? 'nos' : 'no'}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '0.15rem' }}>
                             Sides: {s.sides === 2 ? 'Both Sides (Double)' : 'Single Side'} {s.notes ? `· ${s.notes}` : ''}
