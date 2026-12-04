@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, Search, PlusCircle, LogOut, CheckCheck, Menu } from 'lucide-react';
+import { Bell, Search, Plus, LogOut, CheckCheck, Menu } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { notificationsApi } from '../services/api';
+
+function initials(name = '') {
+  const parts = name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+}
 
 export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, setSearchQuery, onToggleSidebar }) {
   const [notifications, setNotifications] = useState([]);
@@ -46,172 +52,114 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
   };
 
   const getRoleLabel = (role) => {
-    if (role === 'admin') return 'Admin (Marketing)';
+    if (role === 'admin') return 'Admin · Marketing';
     if (role === 'user') return 'Marketing / Mgmt';
-    return 'IR Branch User';
+    return 'IR Branch';
   };
 
   return (
     <header
+      className="app-topbar glass"
       style={{
-        background: '#d51e27',
-        color: '#ffffff',
-        height: '64px',
-        padding: '0 1rem',
+        height: '66px',
+        margin: '0.75rem 1rem 0',
+        padding: '0 0.65rem 0 0.75rem',
+        borderRadius: '999px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: '0.75rem',
         position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.15)'
+        top: '0.75rem',
+        zIndex: 50
       }}
     >
-      {/* Left: Mobile Menu + Brand Logo & Title */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-        {/* Mobile Hamburger Toggle */}
+      {/* Left: menu (mobile), logo and portal name */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
         <button
           onClick={onToggleSidebar}
-          className="mobile-only"
+          className="mobile-only topbar-icon-btn"
           aria-label="Toggle navigation menu"
-          style={{
-            background: 'rgba(255,255,255,0.18)',
-            color: '#ffffff',
-            border: 'none',
-            borderRadius: '8px',
-            padding: '0.45rem',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer'
-          }}
         >
-          <Menu size={22} />
+          <Menu size={20} />
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <BrandLogo size="normal" inverted={true} />
-          <div
-            className="desktop-only"
-            style={{
-              height: '24px',
-              width: '1px',
-              backgroundColor: 'rgba(255,255,255,0.3)',
-              margin: '0 0.25rem'
-            }}
-          />
-          <span
-            className="desktop-only"
-            style={{
-              fontSize: '0.875rem',
-              fontWeight: 700,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: '#ffffff',
-              opacity: 0.95
-            }}
-          >
-            POSM Tracker
-          </span>
-        </div>
-
-        {/* Global Search (Desktop only to prevent mobile overflow) */}
-        <div
-          className="desktop-only"
-          style={{
-            position: 'relative',
-            marginLeft: '1rem',
-            width: '260px',
-            display: 'flex',
-            alignItems: 'center'
-          }}
-        >
-          <Search
-            size={16}
-            style={{
-              position: 'absolute',
-              left: '10px',
-              color: 'rgba(255,255,255,0.7)',
-              pointerEvents: 'none'
-            }}
-          />
-          <input
-            type="text"
-            placeholder="Search branches, campaigns, items..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.45rem 0.85rem 0.45rem 2.2rem',
-              borderRadius: '20px',
-              border: '1px solid rgba(255,255,255,0.25)',
-              background: 'rgba(255,255,255,0.15)',
-              color: '#ffffff',
-              fontSize: '0.85rem',
-              outline: 'none'
-            }}
-          />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', minWidth: 0 }}>
+          <div style={{ borderRadius: '10px', overflow: 'hidden', boxShadow: '0 4px 12px -4px rgba(213, 30, 39, 0.45)', flexShrink: 0 }}>
+            <BrandLogo size="normal" />
+          </div>
+          <div className="desktop-only" style={{ lineHeight: 1.15 }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: 600, color: '#64748b' }}>Sri Lanka</div>
+            <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.01em' }}>POSM Tracker</div>
+          </div>
         </div>
       </div>
 
-      {/* Right: Actions, Notifications, Profile & Quick Switch */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        {/* Admin Issue Item CTA */}
+      {/* Center: global search */}
+      <div
+        className="desktop-only"
+        style={{ position: 'relative', flex: '0 1 380px', minWidth: '180px' }}
+      >
+        <Search
+          size={16}
+          color="#94a3b8"
+          style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+        />
+        <input
+          type="text"
+          placeholder="Search branches, campaigns, items..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label="Search"
+          style={{
+            width: '100%',
+            height: '42px',
+            padding: '0 1rem 0 2.5rem',
+            borderRadius: '999px',
+            fontSize: '0.85rem'
+          }}
+        />
+      </div>
+
+      {/* Right: actions */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexShrink: 0 }}>
         {user?.role === 'admin' && (
           <button
             onClick={onOpenIssueModal}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              background: '#ffffff',
-              color: '#d51e27',
-              padding: '0.45rem 0.95rem',
-              borderRadius: '20px',
-              fontWeight: 700,
-              fontSize: '0.825rem',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
-            }}
+            className="btn-spar"
+            style={{ height: '42px', padding: '0 1.05rem', fontSize: '0.84rem' }}
           >
-            <PlusCircle size={16} />
-            + Issue Item
+            <Plus size={17} strokeWidth={2.6} />
+            <span className="desktop-only">Issue Item</span>
           </button>
         )}
 
-        {/* In-App Notifications Bell */}
+        {/* Notifications */}
         <div style={{ position: 'relative' }} ref={notifRef}>
           <button
             onClick={() => setShowNotifs(!showNotifs)}
             aria-label="Notifications"
-            style={{
-              background: 'rgba(255,255,255,0.15)',
-              color: '#ffffff',
-              width: '38px',
-              height: '38px',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              position: 'relative'
-            }}
+            className="topbar-icon-btn"
           >
             <Bell size={18} />
             {unreadCount > 0 && (
               <span
                 style={{
                   position: 'absolute',
-                  top: '-2px',
-                  right: '-2px',
-                  background: '#ffffff',
-                  color: '#d51e27',
-                  fontSize: '0.7rem',
+                  top: '-3px',
+                  right: '-3px',
+                  background: 'var(--spar-gradient)',
+                  color: '#ffffff',
+                  fontSize: '0.66rem',
                   fontWeight: 800,
-                  width: '18px',
+                  minWidth: '18px',
                   height: '18px',
-                  borderRadius: '50%',
+                  padding: '0 4px',
+                  borderRadius: '9px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
+                  border: '2px solid #ffffff'
                 }}
               >
                 {unreadCount > 9 ? '9+' : unreadCount}
@@ -219,40 +167,37 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
             )}
           </button>
 
-          {/* Notifications Dropdown */}
           {showNotifs && (
             <div
-              className="animate-fade-in"
+              className="animate-fade-in glass"
               style={{
                 position: 'absolute',
                 right: 0,
-                top: '48px',
-                width: '340px',
+                top: '52px',
+                width: '360px',
                 maxWidth: 'calc(100vw - 1.5rem)',
-                background: '#ffffff',
+                background: 'rgba(255,255,255,0.96)',
                 color: '#0f172a',
-                borderRadius: '12px',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
-                border: '1px solid #e2e8f0',
+                borderRadius: '20px',
                 overflow: 'hidden',
-                zIndex: 100
+                zIndex: 100,
+                boxShadow: '0 24px 48px -16px rgba(15, 23, 42, 0.3)'
               }}
             >
               <div
                 style={{
-                  padding: '0.85rem 1rem',
-                  borderBottom: '1px solid #f1f5f9',
+                  padding: '0.9rem 1.1rem',
+                  borderBottom: '1px solid rgba(15,23,42,0.06)',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  background: '#f8fafc'
+                  justifyContent: 'space-between'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <Bell size={16} color="#d51e27" />
-                  <span style={{ fontWeight: 700, fontSize: '0.875rem' }}>Notifications</span>
+                  <span style={{ fontWeight: 800, fontSize: '0.9rem' }}>Notifications</span>
                   {unreadCount > 0 && (
-                    <span className="badge badge-problem" style={{ padding: '2px 6px', fontSize: '0.7rem' }}>
+                    <span className="badge badge-problem" style={{ padding: '2px 8px', fontSize: '0.68rem' }}>
                       {unreadCount} new
                     </span>
                   )}
@@ -264,7 +209,7 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
                       background: 'transparent',
                       color: '#d51e27',
                       fontSize: '0.75rem',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       display: 'flex',
                       alignItems: 'center',
                       gap: '4px'
@@ -275,9 +220,9 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
                 )}
               </div>
 
-              <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
+              <div style={{ maxHeight: '340px', overflowY: 'auto' }}>
                 {notifications.length === 0 ? (
-                  <div style={{ padding: '2rem 1rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
+                  <div style={{ padding: '2.25rem 1rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
                     No notifications right now
                   </div>
                 ) : (
@@ -285,21 +230,21 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
                     <div
                       key={n.id}
                       style={{
-                        padding: '0.75rem 1rem',
-                        borderBottom: '1px solid #f8fafc',
-                        background: n.is_read ? '#ffffff' : '#fef2f2',
+                        padding: '0.8rem 1.1rem',
+                        borderBottom: '1px solid rgba(15,23,42,0.04)',
+                        background: n.is_read ? 'transparent' : 'rgba(213, 30, 39, 0.05)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '0.2rem'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                         <span style={{ fontWeight: 700, fontSize: '0.825rem', color: '#1e293b' }}>{n.title}</span>
-                        <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+                        <span style={{ fontSize: '0.68rem', color: '#94a3b8', flexShrink: 0 }}>
                           {n.created_at ? n.created_at.slice(5, 16) : ''}
                         </span>
                       </div>
-                      <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.35 }}>{n.message}</p>
+                      <p style={{ fontSize: '0.775rem', color: '#475569', lineHeight: 1.4 }}>{n.message}</p>
                     </div>
                   ))
                 )}
@@ -308,59 +253,46 @@ export default function Navbar({ user, onLogout, onOpenIssueModal, searchQuery, 
           )}
         </div>
 
-        {/* User Profile Pill */}
+        {/* User chip */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: '0.6rem',
-            background: 'rgba(0,0,0,0.15)',
-            padding: '0.35rem 0.65rem',
-            borderRadius: '24px'
+            background: 'rgba(255,255,255,0.85)',
+            border: '1px solid rgba(15,23,42,0.07)',
+            padding: '0.3rem 0.85rem 0.3rem 0.3rem',
+            borderRadius: '999px',
+            height: '42px'
           }}
         >
           <div
             style={{
-              width: '28px',
-              height: '28px',
+              width: '32px',
+              height: '32px',
               borderRadius: '50%',
-              background: '#ffffff',
-              color: '#d51e27',
+              background: 'linear-gradient(135deg, #0a8f3f 0%, #006b2c 100%)',
+              color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 800,
-              fontSize: '0.8rem'
+              fontSize: '0.74rem',
+              flexShrink: 0
             }}
           >
-            {user?.name ? user.name[0] : 'U'}
+            {initials(user?.name)}
           </div>
-          <div className="desktop-only" style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-            <span style={{ fontSize: '0.825rem', fontWeight: 700, lineHeight: 1.2 }}>
+          <div className="desktop-only" style={{ textAlign: 'left', lineHeight: 1.2, maxWidth: '170px' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {user?.name || 'User'}
-            </span>
-            <span style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.85)', lineHeight: 1 }}>
-              {getRoleLabel(user?.role)}
-            </span>
+            </div>
+            <div style={{ fontSize: '0.68rem', color: '#64748b' }}>{getRoleLabel(user?.role)}</div>
           </div>
         </div>
 
-        {/* Sign Out */}
-        <button
-          onClick={onLogout}
-          aria-label="Sign out"
-          title="Sign Out"
-          style={{
-            background: 'rgba(255,255,255,0.15)',
-            color: '#ffffff',
-            padding: '0.45rem',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <LogOut size={16} />
+        <button onClick={onLogout} aria-label="Sign out" title="Sign out" className="topbar-icon-btn">
+          <LogOut size={17} />
         </button>
       </div>
     </header>

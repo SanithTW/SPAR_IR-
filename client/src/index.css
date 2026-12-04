@@ -39,7 +39,7 @@
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 * {
@@ -50,7 +50,7 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-page);
+  background-color: #f3f4f6;
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -390,6 +390,287 @@ input[type="checkbox"] {
   .admin-kpi-grid {
     grid-template-columns: 1fr !important;
   }
+}
+
+/* ==========================================================================
+   SPAR Theme v2 - glass panels, pill controls, soft gradient backdrop
+   (modelled on the SPAR SaveMor site and the SPAR Communication Portal)
+   ========================================================================== */
+
+:root {
+  --spar-red: #d51e27;
+  --spar-red-deep: #a8121a;
+  --spar-gradient: linear-gradient(135deg, #e8262f 0%, #b3141c 100%);
+  --accent-underline: linear-gradient(90deg, #d51e27 0%, #f97316 100%);
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 10px 34px -12px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --glass-blur: blur(18px) saturate(160%);
+
+  --radius-card: 22px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+}
+
+/* Soft colour-wash backdrop that stays fixed behind the app */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 30rem at 6% 4%, rgba(213, 30, 39, 0.11), transparent 70%),
+    radial-gradient(34rem 28rem at 96% 8%, rgba(0, 122, 51, 0.10), transparent 70%),
+    radial-gradient(36rem 30rem at 22% 92%, rgba(250, 204, 21, 0.14), transparent 70%),
+    radial-gradient(32rem 26rem at 88% 88%, rgba(59, 130, 246, 0.08), transparent 70%),
+    linear-gradient(180deg, #f6f6f8 0%, #eef0f3 100%);
+}
+
+/* ---- Reusable surfaces ---- */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.btn-spar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--spar-gradient);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 8px 18px -6px rgba(213, 30, 39, 0.55);
+}
+.btn-spar:hover { filter: brightness(1.06); box-shadow: 0 10px 22px -6px rgba(213, 30, 39, 0.6); }
+.btn-spar:disabled { opacity: 0.7; cursor: default; }
+
+/* ---- Page titles: bold heading + red/orange accent bar ---- */
+.app-main-content h1 {
+  font-family: var(--font-sans) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.app-main-content h1::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.45rem;
+  border-radius: 4px;
+  background: var(--accent-underline);
+}
+/* The branch dashboard banner title sits on red, so no accent bar there */
+.app-main-content .branch-banner h1::after { display: none; }
+
+.app-main-content h2,
+.app-main-content h3 {
+  letter-spacing: -0.02em;
+}
+
+/* ---- Cards: existing inline white panels become frosted glass ---- */
+.app-main-content div[style*="background: rgb(255, 255, 255)"][style*="border-radius: 10px"],
+.app-main-content div[style*="background: rgb(255, 255, 255)"][style*="border-radius: 12px"],
+.app-main-content div[style*="background: rgb(255, 255, 255)"][style*="border-radius: 14px"],
+.app-main-content div[style*="background: rgb(255, 255, 255)"][style*="border-radius: 16px"],
+.app-main-content div[style*="background: white"][style*="border-radius: 12px"] {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-color: var(--glass-border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+
+/* ---- Buttons: solid red becomes a gradient pill, outlined becomes a pill ---- */
+.app-main-content button[style*="background: rgb(213, 30, 39)"],
+.modal-content button[style*="background: rgb(213, 30, 39)"] {
+  background: var(--spar-gradient) !important;
+  border-radius: var(--radius-pill) !important;
+  box-shadow: 0 8px 18px -6px rgba(213, 30, 39, 0.5) !important;
+}
+.app-main-content button[style*="background: rgb(213, 30, 39)"]:hover,
+.modal-content button[style*="background: rgb(213, 30, 39)"]:hover {
+  filter: brightness(1.06);
+}
+.app-main-content button[style*="border: 1px solid"],
+.modal-content button[style*="border: 1px solid"],
+.app-main-content button[style*="linear-gradient(135deg, rgb(213, 30, 39)"],
+.modal-content button[style*="linear-gradient(135deg, rgb(213, 30, 39)"] {
+  border-radius: var(--radius-pill) !important;
+}
+
+/* Messages composer: round attach/send buttons and a pill text box */
+.app-main-content button[aria-label="Send message"],
+.app-main-content button[aria-label="Attach file"] {
+  border-radius: 50% !important;
+}
+.app-main-content textarea[placeholder^="Type a message"] {
+  border-radius: 20px !important;
+}
+
+/* ---- Form controls ---- */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-radius: var(--radius-control) !important;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+input:not([type="checkbox"]):not([type="radio"]):hover,
+select:hover,
+textarea:hover {
+  border-color: rgba(15, 23, 42, 0.2);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--spar-red) !important;
+  box-shadow: 0 0 0 4px rgba(213, 30, 39, 0.12) !important;
+  background-color: #ffffff;
+}
+
+/* ---- Tables ---- */
+.app-table-container {
+  background: var(--glass-bg) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--glass-shadow);
+}
+.app-table th {
+  background-color: rgba(248, 250, 252, 0.7);
+  letter-spacing: 0.06em;
+}
+.app-table td { border-bottom-color: rgba(15, 23, 42, 0.06); }
+.app-table tr:hover td { background-color: rgba(213, 30, 39, 0.035); }
+
+/* ---- Badges: softer borderless pills ---- */
+.badge { border-color: transparent !important; font-weight: 700; padding: 0.3rem 0.7rem; }
+
+/* ---- Modals ---- */
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.modal-content {
+  background: rgba(255, 255, 255, 0.95) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 26px !important;
+  box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.35);
+}
+
+.cal-chip { border-radius: 8px; }
+
+/* ---- Sidebar navigation (Sidebar.jsx) ---- */
+.side-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.68rem 0.95rem;
+  border-radius: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  background: transparent;
+  text-align: left;
+}
+.side-nav-item:hover { background: rgba(255, 255, 255, 0.85); color: #0f172a; }
+.side-nav-item.active {
+  background: var(--spar-gradient);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 10px 20px -8px rgba(213, 30, 39, 0.6);
+}
+
+/* ---- Top bar icon buttons (Navbar.jsx) ---- */
+.topbar-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  color: #334155;
+  position: relative;
+  flex-shrink: 0;
+}
+.topbar-icon-btn:hover { background: #ffffff; color: var(--spar-red); }
+
+/* ---- Login hero (Login.jsx) ---- */
+.login-hero-headline {
+  font-size: clamp(2.3rem, 4.4vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .login-shell { flex-direction: column !important; }
+  .login-hero { min-height: auto !important; padding: 1.75rem 1.5rem 2rem !important; }
+  .login-hero-features { display: none !important; }
+  .login-panel-wrap { width: 100% !important; padding: 0 1rem 2rem !important; }
+}
+
+/* ---- App shell: floating sidebar beside the content ---- */
+.app-sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  margin: 0.75rem 0 0.75rem 1rem;
+  height: calc(100vh - 66px - 2.25rem);
+  border-radius: 24px;
+  padding: 1.1rem 0.7rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 90;
+}
+
+@media (max-width: 768px) {
+  .app-main-content h1 { font-size: 1.45rem !important; }
+  .app-topbar { margin: 0.5rem 0.5rem 0 !important; padding: 0 0.45rem !important; top: 0.5rem !important; }
+  .topbar-icon-btn.mobile-only { display: flex !important; }
+  .app-main-content { max-height: calc(100vh - 66px - 0.5rem) !important; }
+
+  /* Sidebar becomes a slide-in drawer */
+  .app-sidebar {
+    position: fixed;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    margin: 0;
+    height: auto;
+    width: min(280px, calc(100vw - 2rem));
+    z-index: 95;
+    background: rgba(255, 255, 255, 0.96) !important;
+    transform: translateX(calc(-100% - 1rem));
+    transition: transform 0.22s ease;
+  }
+  .app-sidebar.sidebar-open { transform: none; }
 }
 
 

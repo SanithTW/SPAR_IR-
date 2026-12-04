@@ -1,6 +1,25 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Send, PackageCheck, BellRing, MapPin, LogIn, User, Lock } from 'lucide-react';
 import { authApi } from '../services/api';
+
+const FEATURES = [
+  { icon: Send, label: 'Issue to Branches' },
+  { icon: PackageCheck, label: 'Track Receipt' },
+  { icon: BellRing, label: 'Overdue Alerts' },
+  { icon: MapPin, label: 'All IR Branches' }
+];
+
+// SPAR tree mark (same artwork as the favicon)
+function SparTree({ size = 44 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#ffffff" />
+      <circle cx="50" cy="50" r="42" fill="#00843d" />
+      <circle cx="50" cy="50" r="35" fill="#ffffff" />
+      <path d="M50 20 L66 48 L56 48 L70 72 L53 72 L53 82 L47 82 L47 72 L30 72 L44 48 L34 48 Z" fill="#00843d" />
+    </svg>
+  );
+}
 
 export default function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
@@ -24,311 +43,302 @@ export default function Login({ onLoginSuccess }) {
     }
   };
 
+  const fieldIconStyle = { position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8', pointerEvents: 'none' };
+  const inputStyle = { width: '100%', height: '48px', padding: '0 16px 0 44px', fontSize: '0.9rem' };
+  const labelStyle = { display: 'block', fontSize: '0.8rem', fontWeight: 700, color: '#1e293b', marginBottom: '0.4rem' };
+
   return (
     <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: '#eef2f6',
-        padding: '1.5rem',
-        fontFamily: "'Plus Jakarta Sans', sans-serif"
-      }}
+      className="login-shell"
+      style={{ minHeight: '100vh', display: 'flex', position: 'relative', overflow: 'hidden', background: '#140d0e' }}
     >
-      {/* Centered Floating Card Matching Mockup */}
+      {/* Storefront photo + dark wash, like the SaveMor homepage hero */}
       <div
-        className="animate-fade-in login-card"
+        aria-hidden="true"
         style={{
-          width: '100%',
-          maxWidth: '860px',
-          minHeight: '540px',
-          background: '#ffffff',
-          borderRadius: '20px',
-          boxShadow: '0 20px 45px -10px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.04)',
-          overflow: 'hidden',
+          position: 'absolute',
+          inset: '-12px',
+          backgroundImage: 'url(/storefront-banner.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          filter: 'blur(3px) saturate(1.1)',
+          transform: 'scale(1.04)'
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background:
+            'linear-gradient(100deg, rgba(14,10,11,0.94) 0%, rgba(14,10,11,0.82) 42%, rgba(30,10,12,0.55) 70%, rgba(120,12,18,0.45) 100%)'
+        }}
+      />
+      {/* Red corner sweep */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          right: '-8%',
+          bottom: '-18%',
+          width: '46%',
+          height: '46%',
+          background: 'var(--spar-gradient)',
+          transform: 'rotate(-12deg)',
+          borderRadius: '60px',
+          opacity: 0.85
+        }}
+      />
+
+      {/* Left: brand + headline */}
+      <section
+        className="login-hero"
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          flex: 1,
           display: 'flex',
-          position: 'relative'
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          padding: '2.25rem clamp(1.5rem, 5vw, 4.5rem)',
+          minHeight: '100vh',
+          color: '#ffffff'
         }}
       >
-        {/* Left Section: Red Branded Angled Banner */}
-        <div
-          className="login-banner"
-          style={{
-            flex: '1.08',
-            background: '#d51e27',
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            padding: '3.5rem 2.5rem 0 2.5rem',
-            overflow: 'hidden',
-            clipPath: 'polygon(0 0, 100% 0, 92% 40%, 85% 100%, 0 100%)'
-          }}
-        >
-          {/* Logo & Headings */}
-          <div style={{ position: 'relative', zIndex: 3, width: '100%', maxWidth: '320px', textAlign: 'center' }}>
-            <img
-              src="/spar-savemor-logo.png"
-              alt="SPAR SaveMor"
-              style={{
-                width: '100%',
-                maxWidth: '290px',
-                height: 'auto',
-                display: 'block',
-                margin: '0 auto',
-                filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.12))'
-              }}
-            />
-
-            <h1
-              style={{
-                color: '#ffffff',
-                fontSize: '25px',
-                fontWeight: 800,
-                fontFamily: "'Outfit', sans-serif",
-                letterSpacing: '-0.02em',
-                marginTop: '12px',
-                lineHeight: 1.1
-              }}
-            >
-              POSM Tracker
-            </h1>
-
-            <p
-              style={{
-                color: '#ffffff',
-                fontSize: '13px',
-                fontWeight: 500,
-                letterSpacing: '0.04em',
-                marginTop: '16px',
-                opacity: 0.95
-              }}
-            >
-              Track &nbsp;·&nbsp; Issue &nbsp;·&nbsp; Confirm &nbsp;·&nbsp; Together
-            </p>
-          </div>
-
-          {/* Red Duotone Storefront Image at Bottom */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: '240px',
-              zIndex: 1,
-              overflow: 'hidden',
-              pointerEvents: 'none'
-            }}
-          >
-            <img
-              src="/store-building.png"
-              alt="SaveMor Storefront"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                opacity: 0.95
-              }}
-            />
-            {/* Smooth Red Gradient Overlay at the Top of Image */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                height: '70px',
-                background: 'linear-gradient(to bottom, #d51e27 0%, rgba(213, 30, 39, 0) 100%)'
-              }}
-            />
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <img
+            src="/spar-savemor-logo.png"
+            alt="SPAR SaveMor"
+            style={{ height: '40px', width: 'auto', borderRadius: '8px', boxShadow: '0 8px 20px -8px rgba(213,30,39,0.8)' }}
+          />
+          <span style={{ width: '1px', height: '26px', background: 'rgba(255,255,255,0.25)' }} />
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.9 }}>
+            POSM Tracker
+          </span>
         </div>
 
-        {/* Right Section: Sign In Form */}
-        <div
-          className="login-form-container"
-          style={{
-            flex: '1',
-            background: '#ffffff',
-            padding: '3.5rem 3rem 2.5rem 2.5rem',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center'
-          }}
-        >
-          <div style={{ maxWidth: '340px', width: '100%', margin: '0 auto' }}>
-            <h2
-              style={{
-                fontSize: '26px',
-                fontWeight: 800,
-                color: '#0f172a',
-                fontFamily: "'Outfit', sans-serif",
-                letterSpacing: '-0.02em',
-                lineHeight: 1.2
-              }}
-            >
-              Welcome Back
-            </h2>
-            <p
-              style={{
-                fontSize: '13px',
-                color: '#64748b',
-                marginTop: '4px',
-                marginBottom: '1.75rem'
-              }}
-            >
-              Sign in to your POSM Tracker account
-            </p>
+        <div style={{ maxWidth: '620px', padding: '2.5rem 0' }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.45rem 1rem',
+              borderRadius: '999px',
+              border: '1px solid rgba(255,255,255,0.18)',
+              background: 'rgba(255,255,255,0.08)',
+              backdropFilter: 'blur(8px)',
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              marginBottom: '1.5rem'
+            }}
+          >
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 0 4px rgba(34,197,94,0.2)' }} />
+            SPAR SaveMor Marketing
+          </div>
 
-            {error && (
+          <h1 className="login-hero-headline">
+            Issue, Track &amp; Confirm,
+            <br />
+            <span style={{ color: '#ef2b35' }}>POSM with Ease</span>
+          </h1>
+          <svg viewBox="0 0 330 14" preserveAspectRatio="none" aria-hidden="true" style={{ display: 'block', width: 'min(100%, 360px)', height: '12px', marginTop: '0.35rem' }}>
+            <path d="M3 10 C 90 2, 220 2, 327 8" stroke="#ef2b35" strokeWidth="5" fill="none" strokeLinecap="round" />
+          </svg>
+
+          <p style={{ marginTop: '1.5rem', fontSize: '1.02rem', lineHeight: 1.7, color: 'rgba(255,255,255,0.82)', maxWidth: '540px' }}>
+            One place for SPAR SaveMor marketing and IR branches to send tabloids, posters and hoardings,
+            confirm deliveries, report problems and share leaflets.
+          </p>
+        </div>
+
+        <div className="login-hero-features" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'stretch' }}>
+          <div
+            style={{
+              display: 'flex',
+              borderRadius: '20px',
+              border: '1px solid rgba(255,255,255,0.14)',
+              background: 'rgba(120, 62, 30, 0.32)',
+              backdropFilter: 'blur(14px)',
+              overflow: 'hidden'
+            }}
+          >
+            {FEATURES.map(({ icon: Icon, label }, i) => (
               <div
+                key={label}
                 style={{
-                  marginBottom: '1.25rem',
-                  padding: '0.65rem 0.85rem',
-                  background: '#fef2f2',
-                  border: '1px solid #fecaca',
-                  borderRadius: '8px',
-                  color: '#b91c1c',
-                  fontSize: '0.8rem',
-                  lineHeight: 1.4
+                  padding: '0.95rem 1.15rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  minWidth: '104px',
+                  borderLeft: i ? '1px solid rgba(255,255,255,0.12)' : 'none',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  textAlign: 'center'
                 }}
               >
-                {error}
+                <Icon size={20} strokeWidth={1.8} />
+                {label}
               </div>
-            )}
+            ))}
+          </div>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-              <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: '#1e293b',
-                    marginBottom: '6px'
-                  }}
-                >
-                  Username
-                </label>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.85rem',
+              padding: '0.8rem 1.25rem 0.8rem 0.85rem',
+              borderRadius: '20px',
+              border: '1px solid rgba(255,255,255,0.14)',
+              background: 'rgba(120, 62, 30, 0.32)',
+              backdropFilter: 'blur(14px)'
+            }}
+          >
+            <SparTree size={46} />
+            <div>
+              <div style={{ fontSize: '1rem', fontWeight: 800 }}>Powered by SPAR</div>
+              <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>The global SPAR retail network</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Right: sign-in panel */}
+      <section
+        className="login-panel-wrap"
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          width: '500px',
+          maxWidth: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '2rem 2.5rem 2rem 0'
+        }}
+      >
+        <div
+          className="animate-fade-in"
+          style={{
+            width: '100%',
+            maxWidth: '420px',
+            background: 'rgba(255,255,255,0.94)',
+            backdropFilter: 'blur(20px)',
+            borderRadius: '28px',
+            border: '1px solid rgba(255,255,255,0.7)',
+            boxShadow: '0 40px 80px -30px rgba(0,0,0,0.6)',
+            padding: '2.5rem 2.25rem'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem' }}>
+            <span style={{ width: '28px', height: '2px', background: '#d51e27' }} />
+            <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.16em', color: '#d51e27' }}>STAFF LOGIN</span>
+          </div>
+          <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.035em', lineHeight: 1.1 }}>
+            Welcome back
+          </h2>
+          <p style={{ fontSize: '0.88rem', color: '#64748b', marginTop: '0.4rem', marginBottom: '1.75rem' }}>
+            Sign in to your POSM Tracker account
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: '1.25rem',
+                padding: '0.7rem 0.95rem',
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                borderRadius: '14px',
+                color: '#b91c1c',
+                fontSize: '0.82rem',
+                lineHeight: 1.4
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
+            <div>
+              <label htmlFor="login-username" style={labelStyle}>Username</label>
+              <div style={{ position: 'relative' }}>
+                <User size={17} style={fieldIconStyle} />
                 <input
+                  id="login-username"
                   type="text"
                   required
+                  autoComplete="username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
-                  style={{
-                    width: '100%',
-                    height: '42px',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    padding: '0 14px',
-                    fontSize: '13.5px',
-                    color: '#1e293b',
-                    outline: 'none',
-                    transition: 'border-color 0.15s, box-shadow 0.15s'
-                  }}
+                  style={inputStyle}
                 />
               </div>
+            </div>
 
-              <div>
-                <label
+            <div>
+              <label htmlFor="login-password" style={labelStyle}>Password</label>
+              <div style={{ position: 'relative' }}>
+                <Lock size={17} style={fieldIconStyle} />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  style={{ ...inputStyle, paddingRight: '46px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                   style={{
-                    display: 'block',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    color: '#1e293b',
-                    marginBottom: '6px'
+                    position: 'absolute',
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'transparent',
+                    color: '#64748b',
+                    padding: '4px',
+                    display: 'flex'
                   }}
                 >
-                  Password
-                </label>
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter password"
-                    style={{
-                      width: '100%',
-                      height: '42px',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: '8px',
-                      padding: '0 38px 0 14px',
-                      fontSize: '13.5px',
-                      color: '#1e293b',
-                      outline: 'none',
-                      transition: 'border-color 0.15s, box-shadow 0.15s'
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label="Toggle password visibility"
-                    style={{
-                      position: 'absolute',
-                      right: '12px',
-                      background: 'transparent',
-                      color: '#64748b',
-                      padding: 0,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: 'none',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  width: '100%',
-                  height: '42px',
-                  background: '#d51e27',
-                  color: '#ffffff',
-                  borderRadius: '8px',
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  border: 'none',
-                  cursor: 'pointer',
-                  marginTop: '0.4rem',
-                  boxShadow: '0 2px 6px rgba(213, 30, 39, 0.25)',
-                  transition: 'background 0.15s, transform 0.1s'
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn-spar"
+              style={{ width: '100%', height: '50px', fontSize: '0.95rem', marginTop: '0.4rem' }}
+            >
+              <LogIn size={18} />
+              {loading ? 'Signing in...' : 'Sign In'}
+            </button>
+
+            <div style={{ textAlign: 'center' }}>
+              <a
+                href="#forgot"
+                onClick={(e) => {
+                  e.preventDefault();
+                  alert('Please contact SPAR Marketing System Admin (sanith@spar.lk) to reset your branch password.');
                 }}
+                style={{ fontSize: '0.82rem', color: '#475569', textDecoration: 'none', fontWeight: 600 }}
               >
-                {loading ? 'Signing in...' : 'Sign In'}
-              </button>
-
-              <div style={{ textAlign: 'center', marginTop: '2px' }}>
-                <a
-                  href="#forgot"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    alert('Please contact SPAR Marketing System Admin (sanith@spar.lk) to reset your branch password.');
-                  }}
-                  style={{
-                    fontSize: '13px',
-                    color: '#475569',
-                    textDecoration: 'none',
-                    fontWeight: 500
-                  }}
-                >
-                  Forgot password?
-                </a>
-              </div>
-            </form>
-
-          </div>
+                Forgot password?
+              </a>
+            </div>
+          </form>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

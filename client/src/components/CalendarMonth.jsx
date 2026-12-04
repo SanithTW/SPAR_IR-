@@ -171,7 +171,7 @@ export default function CalendarMonth({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
+              gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
               background: '#f8fafc',
               borderBottom: '1px solid #e2e8f0',
               textAlign: 'center'
@@ -198,7 +198,7 @@ export default function CalendarMonth({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
+              gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
               background: '#e2e8f0',
               gap: '1px'
             }}

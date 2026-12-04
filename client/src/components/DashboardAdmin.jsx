@@ -184,7 +184,7 @@ export default function DashboardAdmin({ onSelectIssue, onOpenIssueModal, search
       </div>
 
       {/* Main Content Split: POSM Calendar & Recent Activity stream */}
-      <div className="admin-main-split" style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '1.5rem', alignItems: 'start' }}>
+      <div className="admin-main-split" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: '1.5rem', alignItems: 'start' }}>
         {/* Calendar View */}
         <div>
           <CalendarMonth

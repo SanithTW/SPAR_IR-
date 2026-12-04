@@ -87,7 +87,7 @@ export default function App() {
   const isBranch = user.role === 'branch';
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f8fafc' }}>
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {/* Top Brand Navbar */}
       <Navbar
         user={user}
@@ -118,7 +118,7 @@ export default function App() {
 
         <main
           className="app-main-content"
-          style={{ flex: 1, padding: '1.75rem', overflowY: 'auto', maxHeight: 'calc(100vh - 64px)', minWidth: 0 }}
+          style={{ flex: 1, padding: '1.6rem 1.75rem 2rem', overflowY: 'auto', maxHeight: 'calc(100vh - 66px - 0.75rem)', minWidth: 0 }}
         >
           {/* Main views rendering */}
           {activeTab === 'dashboard' && (
