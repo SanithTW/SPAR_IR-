@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, PlusCircle, Check, X, Edit2 } from 'lucide-react';
-import { typesAndSizesApi } from '../services/api';
+import { typesAndSizesApi, loadWithCache } from '../services/api';
 
 export default function SizesTypesManagement({ user }) {
   const [itemTypes, setItemTypes] = useState([]);
@@ -17,13 +17,14 @@ export default function SizesTypesManagement({ user }) {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
-      const [typesRes, sizesRes] = await Promise.all([
-        typesAndSizesApi.getItemTypes(),
-        typesAndSizesApi.getHoardingSizes()
-      ]);
-      setItemTypes(typesRes || []);
-      setHoardingSizes(sizesRes || []);
+      await loadWithCache(
+        [typesAndSizesApi.getItemTypes(), typesAndSizesApi.getHoardingSizes()],
+        ([typesRes, sizesRes]) => {
+          setItemTypes(typesRes || []);
+          setHoardingSizes(sizesRes || []);
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
     } finally {

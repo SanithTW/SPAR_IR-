@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Settings, PlusCircle, Check, X, Shield, Store, Save, Edit2, Trash2, Phone, MapPin, Mail, Search, AlertTriangle, RefreshCw } from 'lucide-react';
-import { usersApi, settingsApi, branchesApi } from '../services/api';
+import { usersApi, settingsApi, branchesApi, loadWithCache } from '../services/api';
 
 export default function UsersSettingsView({ user }) {
   const [users, setUsers] = useState([]);
@@ -43,20 +43,19 @@ export default function UsersSettingsView({ user }) {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
       setLoadError('');
-      const [usersRes, settingsRes, branchesRes] = await Promise.all([
-        usersApi.getAll(),
-        settingsApi.get(),
-        branchesApi.getAll()
-      ]);
-      setUsers(usersRes || []);
-      setSettings(settingsRes || {});
-      setBranches(branchesRes || []);
-
-      if (branchesRes && branchesRes.length > 0) {
-        setUserForm(prev => ({ ...prev, branch_id: branchesRes[0].id }));
-      }
+      await loadWithCache(
+        [usersApi.getAll(), settingsApi.get(), branchesApi.getAll()],
+        ([usersRes, settingsRes, branchesRes]) => {
+          setUsers(usersRes || []);
+          setSettings(settingsRes || {});
+          setBranches(branchesRes || []);
+          if (branchesRes && branchesRes.length > 0) {
+            setUserForm(prev => ({ ...prev, branch_id: prev.branch_id || branchesRes[0].id }));
+          }
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
       setLoadError(e?.message || 'The server did not respond.');

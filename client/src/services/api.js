@@ -26,7 +26,104 @@ export function setStoredUser(user) {
   }
 }
 
-export async function apiRequest(endpoint, options = {}) {
+// ---------------------------------------------------------------------------
+// Response cache: pages show the last data they loaded straight away and refresh
+// it in the background (see loadWithCache). Kept per browser tab in sessionStorage
+// so Ctrl+F5 is instant too; cleared on login/logout so users never see each other's data.
+// ---------------------------------------------------------------------------
+const CACHE_STORAGE_KEY = 'spar_api_cache_v1';
+const CACHE_MAX_ENTRIES = 60;
+// Live/polled endpoints whose keys change constantly: not worth remembering
+const UNCACHED_PREFIXES = ['/auth/', '/messages/branch/', '/messages/unread-count'];
+
+const responseCache = new Map(readStoredCache());
+const inflight = new Map();
+let saveTimer = null;
+let cacheGeneration = 0; // bumped on login/logout so late responses from the old session are dropped
+
+function readStoredCache() {
+  try {
+    const raw = sessionStorage.getItem(CACHE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistCache() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      sessionStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify([...responseCache]));
+    } catch {
+      // Storage full or blocked: the in-memory cache still works
+    }
+  }, 300);
+}
+
+function remember(endpoint, data) {
+  responseCache.delete(endpoint); // re-insert so the newest entries survive trimming
+  responseCache.set(endpoint, data);
+  while (responseCache.size > CACHE_MAX_ENTRIES) {
+    responseCache.delete(responseCache.keys().next().value);
+  }
+  persistCache();
+}
+
+export function clearApiCache() {
+  cacheGeneration += 1;
+  responseCache.clear();
+  inflight.clear();
+  clearTimeout(saveTimer);
+  try {
+    sessionStorage.removeItem(CACHE_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Show cached data at once (if every request has some), then the fresh data when it arrives.
+ * `requests` are promises from the api helpers below; `apply` receives an array of results.
+ * Returns once fresh data has been applied; errors propagate to the caller.
+ */
+export async function loadWithCache(requests, apply, setLoading) {
+  const allCached = requests.every((r) => !r?.fromApi || r.hasCached);
+  if (allCached) {
+    apply(requests.map((r) => (r?.fromApi ? r.cached : null)));
+    setLoading?.(false);
+  } else {
+    setLoading?.(true);
+  }
+  apply(await Promise.all(requests));
+}
+
+export function apiRequest(endpoint, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const cacheable = method === 'GET' && !UNCACHED_PREFIXES.some((p) => endpoint.startsWith(p));
+  if (!cacheable) return sendRequest(endpoint, options);
+
+  // Share one network call between pages/prefetch asking for the same thing at once
+  let shared = inflight.get(endpoint);
+  if (!shared) {
+    const generation = cacheGeneration;
+    shared = sendRequest(endpoint, options).then((data) => {
+      if (generation === cacheGeneration) remember(endpoint, data);
+      return data;
+    });
+    inflight.set(endpoint, shared);
+    const done = () => inflight.get(endpoint) === shared && inflight.delete(endpoint);
+    shared.then(done, done);
+  }
+
+  const result = shared.then((data) => data);
+  result.fromApi = true;
+  result.hasCached = responseCache.has(endpoint);
+  result.cached = responseCache.get(endpoint);
+  return result;
+}
+
+async function sendRequest(endpoint, options = {}) {
   const token = getToken();
   const headers = {
     'Content-Type': 'application/json',
@@ -46,6 +143,7 @@ export async function apiRequest(endpoint, options = {}) {
   if (response.status === 401 && token && endpoint !== '/auth/login') {
     setToken(null);
     setStoredUser(null);
+    clearApiCache();
     window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: data.error }));
   }
 
@@ -298,3 +396,34 @@ function createLibraryApi(key) {
 export const privateLabelsApi = createLibraryApi('private-labels');
 export const leafletsApi = createLibraryApi('leaflets');
 
+
+/**
+ * Warm the cache for the pages a user is most likely to open, right after login /
+ * app start, so even the first visit to each page shows data instantly.
+ * Uses exactly the same requests the pages make, so the cache keys match.
+ */
+export function prefetchCommonData(user) {
+  if (!user) return;
+  const requests = [
+    issuesApi.getAll({ search: '' }), // dashboards
+    notificationsApi.getAll(),
+    leafletsApi.getAll(),
+    privateLabelsApi.getAll()
+  ];
+  if (user.role === 'branch') {
+    if (user.branch_id) requests.push(branchesApi.getById(user.branch_id));
+  } else {
+    requests.push(
+      issuesApi.getSummary(),
+      issuesApi.getAll(), // calendar
+      branchesApi.getAll(),
+      typesAndSizesApi.getItemTypes(),
+      typesAndSizesApi.getHoardingSizes(),
+      messagesApi.getConversations()
+    );
+    if (user.role === 'admin') {
+      requests.push(usersApi.getAll(), settingsApi.get());
+    }
+  }
+  requests.forEach((p) => p.catch(() => {}));
+}

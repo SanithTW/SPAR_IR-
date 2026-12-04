@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Building2, PlusCircle, Search, Edit2, Layers, X, Phone, MapPin, User, Trash2 } from 'lucide-react';
-import { branchesApi } from '../services/api';
+import { branchesApi, loadWithCache } from '../services/api';
 
 export default function BranchesManagement({ user, searchQuery }) {
   const [branches, setBranches] = useState([]);
@@ -22,9 +22,7 @@ export default function BranchesManagement({ user, searchQuery }) {
 
   const fetchBranches = async () => {
     try {
-      setLoading(true);
-      const res = await branchesApi.getAll();
-      setBranches(res || []);
+      await loadWithCache([branchesApi.getAll()], ([res]) => setBranches(res || []), setLoading);
     } catch (e) {
       console.error(e);
     } finally {

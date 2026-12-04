@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar as CalIcon, Filter, PlusCircle, CheckCircle2, AlertTriangle, Clock, List, Grid } from 'lucide-react';
 import CalendarMonth from './CalendarMonth';
-import { issuesApi, branchesApi, typesAndSizesApi } from '../services/api';
+import { issuesApi, branchesApi, typesAndSizesApi, loadWithCache } from '../services/api';
 
 export default function CalendarView({ onSelectIssue, onOpenIssueModal, user, searchQuery }) {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -24,21 +24,20 @@ export default function CalendarView({ onSelectIssue, onOpenIssueModal, user, se
 
   const fetchData = async () => {
     try {
-      setLoading(true);
       const params = {};
       if (selectedBranch) params.branch_id = selectedBranch;
       if (selectedType) params.item_type_id = selectedType;
       if (searchQuery) params.search = searchQuery;
 
-      const [issuesRes, branchesRes, typesRes] = await Promise.all([
-        issuesApi.getAll(params),
-        branchesApi.getAll(),
-        typesAndSizesApi.getItemTypes()
-      ]);
-
-      setIssues(issuesRes || []);
-      setBranches(branchesRes || []);
-      setItemTypes(typesRes || []);
+      await loadWithCache(
+        [issuesApi.getAll(params), branchesApi.getAll(), typesAndSizesApi.getItemTypes()],
+        ([issuesRes, branchesRes, typesRes]) => {
+          setIssues(issuesRes || []);
+          setBranches(branchesRes || []);
+          setItemTypes(typesRes || []);
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
     } finally {

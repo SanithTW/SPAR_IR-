@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FileSpreadsheet, Download, AlertTriangle, CheckCircle2, Building2, Layers, Filter } from 'lucide-react';
-import { reportsApi, branchesApi } from '../services/api';
+import { reportsApi, branchesApi, loadWithCache } from '../services/api';
 
 export default function ReportsView({ user, onSelectIssue }) {
   const [activeTab, setActiveTab] = useState('outstanding'); // 'outstanding' | 'branch' | 'campaign'
@@ -15,17 +15,21 @@ export default function ReportsView({ user, onSelectIssue }) {
 
   const fetchReports = async () => {
     try {
-      setLoading(true);
-      const [branchesRes, outRes, bHistRes, cHistRes] = await Promise.all([
-        branchesApi.getAll(),
-        reportsApi.getOutstanding({ branch_id: selectedBranch }),
-        reportsApi.getBranchHistory(),
-        reportsApi.getCampaignHistory()
-      ]);
-      setBranches(branchesRes || []);
-      setOutstandingItems(outRes || []);
-      setBranchHistory(bHistRes || []);
-      setCampaignHistory(cHistRes || []);
+      await loadWithCache(
+        [
+          branchesApi.getAll(),
+          reportsApi.getOutstanding({ branch_id: selectedBranch }),
+          reportsApi.getBranchHistory(),
+          reportsApi.getCampaignHistory()
+        ],
+        ([branchesRes, outRes, bHistRes, cHistRes]) => {
+          setBranches(branchesRes || []);
+          setOutstandingItems(outRes || []);
+          setBranchHistory(bHistRes || []);
+          setCampaignHistory(cHistRes || []);
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
     } finally {

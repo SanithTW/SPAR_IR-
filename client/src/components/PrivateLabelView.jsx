@@ -20,7 +20,7 @@ import {
   RefreshCw,
   Newspaper
 } from 'lucide-react';
-import { privateLabelsApi, leafletsApi, uploadApi } from '../services/api';
+import { privateLabelsApi, leafletsApi, uploadApi, loadWithCache } from '../services/api';
 
 // Each library page (Private Label, Leaflets) shares this view and differs only by config
 export const PRIVATE_LABEL_CONFIG = {
@@ -83,11 +83,9 @@ export default function PrivateLabelView({ user, searchQuery = '', config = PRIV
 
   // Load data
   const loadPrivateLabels = async () => {
-    setLoading(true);
     setError(null);
     try {
-      const data = await config.api.getAll();
-      setItems(data || []);
+      await loadWithCache([config.api.getAll()], ([data]) => setItems(data || []), setLoading);
     } catch (err) {
       console.error('Failed to load private labels:', err);
       setError(err.message || `Failed to load ${config.singular.toLowerCase()} items`);

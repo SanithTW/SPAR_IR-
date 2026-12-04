@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
-import { issuesApi, branchesApi, typesAndSizesApi } from '../services/api';
+import { issuesApi, branchesApi, typesAndSizesApi, loadWithCache } from '../services/api';
 
 export default function IssueItemModal({ onClose, onSuccess }) {
   const [branches, setBranches] = useState([]);
@@ -23,19 +23,17 @@ export default function IssueItemModal({ onClose, onSuccess }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      branchesApi.getAll(),
-      typesAndSizesApi.getItemTypes(),
-      typesAndSizesApi.getHoardingSizes()
-    ]).then(([branchesRes, typesRes, sizesRes]) => {
-      setBranches(branchesRes || []);
-      setItemTypes(typesRes || []);
-      setHoardingSizes(sizesRes || []);
-
-      if (typesRes && typesRes.length > 0) {
-        setItemTypeId(typesRes[0].id);
+    loadWithCache(
+      [branchesApi.getAll(), typesAndSizesApi.getItemTypes(), typesAndSizesApi.getHoardingSizes()],
+      ([branchesRes, typesRes, sizesRes]) => {
+        setBranches(branchesRes || []);
+        setItemTypes(typesRes || []);
+        setHoardingSizes(sizesRes || []);
+        if (typesRes && typesRes.length > 0) {
+          setItemTypeId((prev) => prev || typesRes[0].id);
+        }
       }
-    }).catch(console.error);
+    ).catch(console.error);
   }, []);
 
   const selectedType = itemTypes.find((t) => t.id === parseInt(itemTypeId, 10));

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Package, CheckCircle2, Clock, AlertTriangle, ArrowUpRight, TrendingUp, Bell, Filter } from 'lucide-react';
 import CalendarMonth from './CalendarMonth';
-import { issuesApi, notificationsApi } from '../services/api';
+import { issuesApi, notificationsApi, loadWithCache } from '../services/api';
 
 export default function DashboardAdmin({ onSelectIssue, onOpenIssueModal, searchQuery }) {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -12,15 +12,15 @@ export default function DashboardAdmin({ onSelectIssue, onOpenIssueModal, search
 
   const fetchData = async () => {
     try {
-      setLoading(true);
-      const [issuesRes, summaryRes, notifsRes] = await Promise.all([
-        issuesApi.getAll({ search: searchQuery }),
-        issuesApi.getSummary(),
-        notificationsApi.getAll()
-      ]);
-      setIssues(issuesRes || []);
-      setSummary(summaryRes || {});
-      setRecentNotifs(notifsRes?.notifications || []);
+      await loadWithCache(
+        [issuesApi.getAll({ search: searchQuery }), issuesApi.getSummary(), notificationsApi.getAll()],
+        ([issuesRes, summaryRes, notifsRes]) => {
+          setIssues(issuesRes || []);
+          setSummary(summaryRes || {});
+          setRecentNotifs(notifsRes?.notifications || []);
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
     } finally {

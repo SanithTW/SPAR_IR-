@@ -11,7 +11,7 @@ import {
   Store,
   Users as UsersIcon
 } from 'lucide-react';
-import { messagesApi, uploadApi } from '../services/api';
+import { messagesApi, uploadApi, loadWithCache } from '../services/api';
 
 const THREAD_POLL_MS = 4000;
 const LIST_POLL_MS = 10000;
@@ -87,8 +87,7 @@ export default function MessagesView({ user, searchQuery = '', onUnreadChange })
   const loadConversations = useCallback(async () => {
     if (isBranch) return;
     try {
-      const data = await messagesApi.getConversations();
-      setConversations(data || []);
+      await loadWithCache([messagesApi.getConversations()], ([data]) => setConversations(data || []), setListLoading);
     } catch (err) {
       console.error('Failed to load conversations:', err);
     } finally {

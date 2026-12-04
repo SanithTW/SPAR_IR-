@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Store, CheckCircle2, AlertTriangle, Eye, Calendar, Clock, MapPin, Phone } from 'lucide-react';
 import CalendarMonth from './CalendarMonth';
-import { issuesApi, branchesApi } from '../services/api';
+import { issuesApi, branchesApi, loadWithCache } from '../services/api';
 import confetti from 'canvas-confetti';
 
 export default function DashboardBranch({ user, onSelectIssue, searchQuery }) {
@@ -13,13 +13,17 @@ export default function DashboardBranch({ user, onSelectIssue, searchQuery }) {
 
   const fetchBranchData = async () => {
     try {
-      setLoading(true);
-      const [issuesRes, branchRes] = await Promise.all([
-        issuesApi.getAll({ search: searchQuery }),
-        user?.branch_id ? branchesApi.getById(user.branch_id) : Promise.resolve(null)
-      ]);
-      setIssues(issuesRes || []);
-      setBranchDetail(branchRes);
+      await loadWithCache(
+        [
+          issuesApi.getAll({ search: searchQuery }),
+          user?.branch_id ? branchesApi.getById(user.branch_id) : Promise.resolve(null)
+        ],
+        ([issuesRes, branchRes]) => {
+          setIssues(issuesRes || []);
+          setBranchDetail(branchRes);
+        },
+        setLoading
+      );
     } catch (e) {
       console.error(e);
     } finally {

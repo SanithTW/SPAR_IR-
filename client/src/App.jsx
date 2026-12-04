@@ -21,7 +21,9 @@ import {
   setStoredUser,
   authApi,
   messagesApi,
-  SESSION_EXPIRED_EVENT
+  SESSION_EXPIRED_EVENT,
+  clearApiCache,
+  prefetchCommonData
 } from './services/api';
 
 export default function App() {
@@ -70,6 +72,7 @@ export default function App() {
   // Check the saved login when the app opens (an expired one triggers the event above)
   useEffect(() => {
     if (!token) return;
+    if (user) prefetchCommonData(user);
     authApi.getMe().then(res => {
       setUser(res.user);
       setStoredUser(res.user);
@@ -80,15 +83,18 @@ export default function App() {
   }, []);
 
   const handleLoginSuccess = (newToken, newUser) => {
+    clearApiCache();
     setToken(newToken);
     setStoredUser(newUser);
     setSessionToken(newToken);
     setUser(newUser);
     setLoginNotice('');
     setActiveTab('dashboard');
+    prefetchCommonData(newUser);
   };
 
   const handleLogout = () => {
+    clearApiCache();
     setToken(null);
     setStoredUser(null);
     setSessionToken(null);
