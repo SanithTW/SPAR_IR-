@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { supabase, run } = require('../db');
 const { authenticateToken, requireAdmin } = require('../auth');
+const { clearOverdueDayCache } = require('../utils');
 
 async function loadSettings() {
   const rows = await run(supabase.from('settings').select('*'));
@@ -31,6 +32,7 @@ router.post('/', authenticateToken, requireAdmin, async (req, res) => {
 
   if (updates.length) {
     await run(supabase.from('settings').upsert(updates, { onConflict: 'key' }));
+    clearOverdueDayCache();
   }
 
   res.json({ message: 'Settings saved successfully', settings: await loadSettings() });

@@ -58,7 +58,7 @@ export default function Login({ onLoginSuccess, notice = '' }) {
         style={{
           position: 'absolute',
           inset: '-12px',
-          backgroundImage: 'url(/storefront-banner.png)',
+          backgroundImage: 'url(/storefront-banner.webp)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           filter: 'blur(3px) saturate(1.1)',

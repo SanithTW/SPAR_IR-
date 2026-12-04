@@ -51,15 +51,16 @@ router.get('/unread-count', async (req, res) => {
 router.get('/conversations', async (req, res) => {
   let branchQuery = supabase.from('branches').select('id, name, town').eq('active', 1).order('name');
   if (!isHq(req.user)) branchQuery = branchQuery.eq('id', req.user.branch_id);
-  const branches = await run(branchQuery);
-
-  const messages = await fetchAll(() => {
-    let q = supabase
-      .from('messages')
-      .select('id, branch_id, body, attachment_name, sender_name, sender_role, read_by_hq, read_by_branch, created_at');
-    if (!isHq(req.user)) q = q.eq('branch_id', req.user.branch_id);
-    return q.order('id', { ascending: true });
-  });
+  const [branches, messages] = await Promise.all([
+    run(branchQuery),
+    fetchAll(() => {
+      let q = supabase
+        .from('messages')
+        .select('id, branch_id, body, attachment_name, sender_name, sender_role, read_by_hq, read_by_branch, created_at');
+      if (!isHq(req.user)) q = q.eq('branch_id', req.user.branch_id);
+      return q.order('id', { ascending: true });
+    })
+  ]);
 
   const byBranch = {};
   for (const m of messages) {

@@ -1,11 +1,25 @@
 const { supabase, run } = require('./db');
 
+// The overdue day is read on every issues request but changes rarely, so keep it in memory
+// for a minute. Saving settings clears it straight away (other warm instances catch up within 60s).
+const OVERDUE_DAY_TTL_MS = 60 * 1000;
+let overdueDayCache = { value: null, expires: 0 };
+
+function clearOverdueDayCache() {
+  overdueDayCache = { value: null, expires: 0 };
+}
+
 async function getOverdueDayOfMonth() {
+  if (overdueDayCache.value !== null && Date.now() < overdueDayCache.expires) {
+    return overdueDayCache.value;
+  }
   const row = await run(
     supabase.from('settings').select('value').eq('key', 'overdue_day_of_month').maybeSingle()
   );
-  const day = row ? parseInt(row.value, 10) : NaN;
-  return isNaN(day) ? 2 : day;
+  const parsed = row ? parseInt(row.value, 10) : NaN;
+  const day = isNaN(parsed) ? 2 : parsed;
+  overdueDayCache = { value: day, expires: Date.now() + OVERDUE_DAY_TTL_MS };
+  return day;
 }
 
 /**
@@ -77,6 +91,7 @@ async function computeIssuesDisplay(issues) {
 
 module.exports = {
   getOverdueDayOfMonth,
+  clearOverdueDayCache,
   isItemOverdue,
   computeIssueDisplay,
   computeIssuesDisplay
